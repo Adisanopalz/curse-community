@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CURSEBANE | Dark Fantasy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --silver-primary: #C0C0C0;
+            --silver-dark: #686868;
+            --void-black: #050505;
+            --accent-gold: #c5a059;
+            --text-glow: 0 0 20px rgba(192, 192, 192, 0.3);
+        }
+
+        body {
+            background-color: var(--void-black);
+            color: var(--silver-primary);
+            font-family: 'Raleway', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none; /* Game-like feel */
+        }
+
+        /* --- CINEMATIC FOG BACKGROUND --- */
+        .fog-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            background: linear-gradient(to bottom, #000000, #1a1a1a);
+        }
+
+        .fog-img {
+            position: absolute;
+            height: 100vh;
+            width: 300vw;
+            z-index: 1;
+            opacity: 0.5;
+            background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog1.png') repeat-x;
+            background-size: contain;
+            animation: fog 60s linear infinite;
+        }
+
+        .fog-img-2 {
+            position: absolute;
+            height: 100vh;
+            width: 300vw;
+            z-index: 2;
+            opacity: 0.3;
+            background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog2.png') repeat-x;
+            background-size: contain;
+            animation: fog 40s linear infinite;
+            margin-left: -50%;
+        }
+
+        @keyframes fog {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-200vw, 0, 0); }
+        }
+
+        /* --- VIGNETTE & GRAIN --- */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            background: radial-gradient(circle, transparent 40%, #000000 100%);
+            box-shadow: inset 0 0 100px #000;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        
+        .title-metal {
+            background: linear-gradient(to bottom, #ffffff 0%, #a1a1a1 50%, #4a4a4a 51%, #858585 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 2px 4px rgba(0,0,0,0.5);
+            filter: drop-shadow(0 0 15px rgba(255,255,255,0.2));
+            letter-spacing: 0.1em;
+        }
+
+        /* --- UI COMPONENTS --- */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* --- MAIN BUTTON --- */
+        .btn-start {
+            margin-top: 3rem;
+            padding: 1rem 4rem;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s;
+            cursor: pointer;
+        }
+
+        .btn-start::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-start:hover {
+            border-color: #fff;
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 0 30px rgba(192, 192, 192, 0.2);
+        }
+
+        .btn-start:hover::before {
+            left: 100%;
+        }
+
+        /* --- MENU ITEMS (RPG STYLE) --- */
+        .menu-container {
+            display: flex;
+            gap: 2rem;
+            perspective: 1000px;
+        }
+
+        .rpg-card {
+            width: 280px;
+            height: 400px;
+            background: linear-gradient(180deg, #151515 0%, #0a0a0a 100%);
+            border: 1px solid #333;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        /* Gold/Silver Borders */
+        .rpg-card::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(192, 192, 192, 0.1);
+            pointer-events: none;
+        }
+
+        .rpg-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            border-color: var(--silver-primary);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+
+        .rpg-card:hover h3 {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            color: #555;
+            transition: color 0.4s;
+        }
+
+        .rpg-card:hover .card-icon {
+            color: var(--silver-primary);
+        }
+
+        .card-divider {
+            width: 50px;
+            height: 2px;
+            background: #333;
+            margin: 1rem 0;
+            transition: width 0.4s, background 0.4s;
+        }
+
+        .rpg-card:hover .card-divider {
+            width: 100px;
+            background: var(--silver-primary);
+        }
+
+        /* --- CONTENT PAGES --- */
+        .scroll-container {
+            width: 80%;
+            max-width: 900px;
+            height: 80vh;
+            background: rgba(10, 10, 10, 0.95);
+            border: 1px solid #333;
+            border-top: 4px solid var(--silver-primary);
+            border-bottom: 4px solid var(--silver-primary);
+            padding: 3rem;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9);
+        }
+
+        /* Custom Scrollbar */
+        .scroll-container::-webkit-scrollbar { width: 8px; }
+        .scroll-container::-webkit-scrollbar-track { background: #000; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #444; }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #fff;
+            border-bottom: 1px solid #333;
+            padding-bottom: 1rem;
+        }
+
+        p { line-height: 1.8; color: #aaa; margin-bottom: 1.5rem; }
+        strong { color: #fff; }
+
+        /* Store Grid */
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .store-item {
+            background: #111;
+            padding: 1.5rem;
+            border: 1px solid #222;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .store-item:hover { border-color: var(--silver-primary); background: #161616; }
+
+        /* Back Button */
+        .btn-back {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: 0.3s;
+            z-index: 100;
+        }
+        .btn-back:hover { color: #fff; transform: translateX(-5px); }
+
+        /* Mystery Screen */
+        #mystery-screen {
+            background: #000;
+            z-index: 100;
+        }
+        .mystery-text {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #111;
+            text-shadow: 0 0 1px #222;
+            letter-spacing: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VISUAL FX LAYERS -->
+    <div class="overlay"></div>
+    <div class="fog-container">
+        <div class="fog-img"></div>
+        <div class="fog-img-2"></div>
+    </div>
+
+    <!-- AUDIO UI (VISUAL ONLY) -->
+    <div class="fixed top-8 right-8 flex gap-1 z-50 opacity-50">
+        <div class="w-1 h-4 bg-white animate-pulse"></div>
+        <div class="w-1 h-6 bg-white animate-pulse delay-75"></div>
+        <div class="w-1 h-3 bg-white animate-pulse delay-150"></div>
+    </div>
+
+    <!-- SCREEN 1: LANDING -->
+    <div id="screen-landing" class="screen active">
+        <div class="text-center relative z-10">
+            <h2 class="text-gray-500 tracking-[0.8em] text-sm mb-4 font-cinzel">EST. MMXXIII</h2>
+            <h1 class="text-6xl md:text-8xl font-black font-cinzel title-metal mb-2">CURSEBANE</h1>
+            <p class="text-gray-400 font-playfair italic text-xl mb-8 tracking-widest">The Community Legacy</p>
+            
+            <button class="btn-start" onclick="nav('screen-menu')">Enter World</button>
+        </div>
+        
+        <!-- Decorative bottom text -->
+        <div class="absolute bottom-8 text-center w-full text-xs text-gray-700 tracking-[0.5em] font-cinzel">
+            FINAL ODYSSEY // SURVIVAL RPG
+        </div>
+    </div>
+
+    <!-- SCREEN 2: MAIN MENU -->
+    <div id="screen-menu" class="screen">
+        <h2 class="text-3xl text-white font-cinzel tracking-widest mb-12 border-b border-gray-800 pb-4">SELECT DESTINATION</h2>
+        
+        <div class="menu-container flex-col md:flex-row">
+            <!-- HISTORY CARD -->
+            <div class="rpg-card" onclick="nav('screen-history')">
+                <i class="fas fa-scroll card-icon"></i>
+                <h3 class="font-cinzel text-2xl text-gray-400">HISTORY</h3>
+                <div class="card-divider"></div>
+                <p class="text-sm text-center text-gray-600 px-4">The archives of the fallen and the risen. The story of Mont.</p>
+            </div>
+
+            <!-- STORE CARD -->
+            <div class="rpg-card" onclick="nav('screen-store')">
+                <i class="fas fa-coins card-icon"></i>
+                <h3 class="font-cinzel text-2xl text-gray-400">TREASURY</h3>
+                <div class="card-divider"></div>
+                <p class="text-sm text-center text-gray-600 px-4">Acquire resources. Money and Mythic Keys await.</p>
+            </div>
+
+            <!-- SERIES CARD -->
+            <div class="rpg-card" onclick="nav('screen-series')">
+                <i class="fas fa-dungeon card-icon"></i>
+                <h3 class="font-cinzel text-2xl text-gray-400">ODYSSEY</h3>
+                <div class="card-divider"></div>
+                <p class="text-sm text-center text-gray-600 px-4">Join the final chapter. Survival RPG & Custom Enchants.</p>
+            </div>
+        </div>
+
+        <button onclick="nav('screen-landing')" class="mt-16 text-gray-600 hover:text-white transition uppercase text-xs tracking-widest">Exit</button>
+        
+        <!-- Hidden Mystery -->
+        <div onclick="nav('mystery-screen')" class="fixed bottom-5 right-5 w-8 h-8 flex items-center justify-center opacity-20 hover:opacity-100 transition cursor-pointer font-cinzel text-red-900 font-bold hover:text-red-500">!</div>
+    </div>
+
+    <!-- SCREEN 3: HISTORY (SCROLL) -->
+    <div id="screen-history" class="screen">
+        <div class="btn-back" onclick="nav('screen-menu')"><i class="fas fa-arrow-left"></i></div>
+        
+        <div class="scroll-container">
+            <h2 class="section-title">The Chronicle</h2>
+            
+            <div class="prose prose-invert max-w-none">
+                <p class="first-letter:text-5xl first-letter:float-left first-letter:mr-4 first-letter:font-cinzel first-letter:text-white">
+                    Curse pertama kali didirikan pada <strong>Februari 2023</strong> dengan nama <em>Curse Vanilla MCPE</em>, server bertema vanilla sederhana yang berjalan hingga Mei 2023. Server ini dibuat oleh <strong>Montxyx</strong> — nama yang berasal dari nickname acak saat ia bermain Minecraft MCPE.
+                </p>
+                
+                <h3 class="text-xl font-cinzel text-white mt-8 mb-4 border-l-2 border-gray-600 pl-4">Era COLTK & Pembelajaran</h3>
+                <p>
+                    Series kedua adalah <em>COLTK (Curse Of The Legend Key)</em>, server bertema BHC dengan custom enchant level tinggi, berjalan dari Desember 2023 hingga Maret 2024. Di fase inilah Mont mulai membangun series Java Edition. Mont kemudian bertemu <strong>Epan</strong> (fase 2, Januari 2024), dan mulai belajar plugin serta script meski series awal belum sempurna.
+                </p>
+
+                <h3 class="text-xl font-cinzel text-white mt-8 mb-4 border-l-2 border-gray-600 pl-4">Aliansi & Kebangkitan</h3>
+                <p>
+                    Perjalanan berlanjut ke server <em>Last Warrior & LWHC</em>, di mana Mont mengenal <strong>Sanopalz</strong> dan <strong>Zensuan</strong>. Sanopalz menjadi salah satu sosok penting yang membantu setup server. Series berikutnya adalah <em>Cursefury Legends (CFL)</em>, awal kebangkitan besar Curse di Java Edition. Mont merekrut <strong>Rexdzio</strong>, <strong>Ahmad (PakSamsul7)</strong>, serta didukung <strong>Latif</strong>.
+                </p>
+
+                <p>
+                    Kemudian hadir <em>Curseborne Kingdom</em>. Setelah 3 tahun perjalanan (2023–2026), Mont memutuskan membuat series terakhir sebagai bentuk penghormatan kepada Curse Community. Kini lahirlah server terakhir: <strong>Survival RPG</strong> dengan custom enchant luar biasa dan dungeon menantang.
+                </p>
+
+                <div class="bg-gray-900 p-6 my-8 border border-gray-800 text-center italic text-gray-400">
+                    "Mont berterima kasih kepada seluruh member dan support system yang telah menemani perjalanan ini. Ini adalah penutupan Curse. Terima kasih." <br>
+                    <span class="text-sm not-italic mt-2 block font-bold text-gray-500">— Mont</span>
+                </div>
+
+                <h3 class="text-center font-cinzel text-2xl text-white mt-12 mb-6">Hall of Legends</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-center text-sm">
+                    <!-- High Command -->
+                    <div class="p-3 border border-yellow-900/50 bg-yellow-900/10"><span class="text-yellow-500 font-bold block mb-1">OWNER</span>Mont</div>
+                    <div class="p-3 border border-red-900/50 bg-red-900/10"><span class="text-red-500 font-bold block mb-1">ADMIN</span>Xeons</div>
+                    <div class="p-3 border border-red-900/50 bg-red-900/10"><span class="text-red-500 font-bold block mb-1">ADMIN</span>Ramaaaaaaaaaaaaa</div>
+                    <div class="p-3 border border-red-900/50 bg-red-900/10"><span class="text-red-500 font-bold block mb-1">ADMIN</span>Sanopalz</div>
+                    
+                    <!-- Special Roles -->
+                    <div class="p-3 border border-purple-900/50 bg-purple-900/10"><span class="text-purple-400 font-bold block mb-1">ANIMATOR</span>Rossy</div>
+                    <div class="p-3 border border-green-900/50 bg-green-900/10"><span class="text-green-400 font-bold block mb-1">DONATUR</span>Ahmad</div>
+                    <div class="p-3 border border-blue-900/50 bg-blue-900/10"><span class="text-blue-400 font-bold block mb-1">SUPPORT</span>Epan</div>
+
+                    <!-- Streamers -->
+                    <div class="p-3 border border-gray-800 col-span-1 md:col-span-2 lg:col-span-3 grid grid-cols-2 md:grid-cols-5 gap-2">
+                         <div class="col-span-full text-xs text-gray-500 uppercase tracking-widest mb-1">Streamers</div>
+                         <div class="text-pink-400">Zuanmc</div>
+                         <div class="text-pink-400">Inderaa</div>
+                         <div class="text-pink-400">Shade</div>
+                         <div class="text-pink-400">Ajeul</div>
+                         <div class="text-pink-400">Latif</div>
+                    </div>
+
+                    <!-- Premium -->
+                    <div class="p-3 border border-amber-600/30"><span class="text-amber-300 font-bold block mb-1">PREMIUM</span>Riju</div>
+                    <div class="p-3 border border-amber-600/30"><span class="text-amber-300 font-bold block mb-1">PREMIUM</span>APIP</div>
+                    <div class="p-3 border border-gray-800 flex items-center justify-center"><span class="text-gray-500 italic">Curse Community</span></div>
+
+                    <!-- Members -->
+                    <div class="p-3 border border-gray-800 col-span-1 md:col-span-2 lg:col-span-3">
+                        <span class="text-gray-400 font-bold block mb-2 text-xs uppercase tracking-widest">LOYAL MEMBERS</span>
+                        <div class="flex flex-wrap justify-center gap-3 text-gray-300">
+                            <span>Kelpin</span> &bull; 
+                            <span>Ziorex</span> &bull; 
+                            <span>Vinoxkal</span> &bull; 
+                            <span>Eko</span> &bull; 
+                            <span>Hartana</span> &bull; 
+                            <span>Zensuan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 mb-4">
+                <i class="fas fa-diamond text-gray-800"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: STORE -->
+    <div id="screen-store" class="screen">
+        <div class="btn-back" onclick="nav('screen-menu')"><i class="fas fa-arrow-left"></i></div>
+        
+        <div class="scroll-container !h-auto !max-w-4xl py-12">
+            <h2 class="section-title">The Treasury</h2>
+            
+            <!-- TABS -->
+            <div class="flex justify-center gap-8 mb-12 border-b border-gray-800 pb-4">
+                <button onclick="switchTab('money')" class="font-cinzel text-lg hover:text-white text-white border-b-2 border-white pb-4 transition">Money</button>
+                <button onclick="switchTab('key')" class="font-cinzel text-lg hover:text-white text-gray-500 pb-4 transition">Keys</button>
+            </div>
+
+            <!-- MONEY SECTION -->
+            <div id="tab-money" class="store-grid">
+                <div class="store-item">
+                    <i class="fas fa-coins text-3xl text-yellow-600 mb-4"></i>
+                    <h4 class="font-bold text-white mb-1">5,000 Coins</h4>
+                    <p class="text-xs text-gray-500 mb-4">Starter Pack</p>
+                    <div class="text-xl font-cinzel text-white border-t border-gray-800 pt-2">IDR 7K</div>
+                </div>
+                <div class="store-item">
+                    <i class="fas fa-sack-dollar text-3xl text-yellow-600 mb-4"></i>
+                    <h4 class="font-bold text-white mb-1">10,000 Coins</h4>
+                    <p class="text-xs text-gray-500 mb-4">Wealthy Pack</p>
+                    <div class="text-xl font-cinzel text-white border-t border-gray-800 pt-2">IDR 14K</div>
+                </div>
+                 <div class="store-item opacity-50">
+                    <i class="fas fa-ellipsis-h text-3xl text-gray-600 mb-4"></i>
+                    <h4 class="font-bold text-gray-400 mb-1">More</h4>
+                    <p class="text-xs text-gray-600 mb-4">Coming Soon</p>
+                </div>
+            </div>
+
+            <!-- KEY SECTION -->
+            <div id="tab-key" class="store-grid hidden">
+                <div class="store-item border-blue-900/30">
+                    <i class="fas fa-key text-3xl text-blue-500 mb-4"></i>
+                    <h4 class="font-bold text-blue-400 mb-1">Basic Crate</h4>
+                    <div class="text-xl font-cinzel text-white border-t border-gray-800 pt-2 mt-4">IDR 2K</div>
+                </div>
+                <div class="store-item border-purple-900/30">
+                    <i class="fas fa-key text-3xl text-purple-500 mb-4"></i>
+                    <h4 class="font-bold text-purple-400 mb-1">Legend Crate</h4>
+                    <div class="text-xl font-cinzel text-white border-t border-gray-800 pt-2 mt-4">IDR 4K</div>
+                </div>
+                <div class="store-item border-red-900/30">
+                    <i class="fas fa-key text-3xl text-red-500 mb-4"></i>
+                    <h4 class="font-bold text-red-500 mb-1">Mythic Crate</h4>
+                    <div class="text-xl font-cinzel text-white border-t border-gray-800 pt-2 mt-4">IDR 7K</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 5: SERIES -->
+    <div id="screen-series" class="screen">
+        <div class="btn-back" onclick="nav('screen-menu')"><i class="fas fa-arrow-left"></i></div>
+        
+        <div class="text-center max-w-2xl bg-black/80 p-12 border border-gray-800 shadow-2xl relative">
+            <!-- Corner Accents -->
+            <div class="absolute top-0 left-0 w-4 h-4 border-t border-l border-white"></div>
+            <div class="absolute top-0 right-0 w-4 h-4 border-t border-r border-white"></div>
+            <div class="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-white"></div>
+            <div class="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-white"></div>
+
+            <h1 class="text-4xl md:text-5xl font-cinzel text-white mb-2">CURSEBANE ODYSSEY</h1>
+            <div class="h-px w-24 bg-red-800 mx-auto mb-6"></div>
+            
+            <p class="text-gray-400 mb-8 leading-relaxed">
+                The Final Series is here. <br>
+                Survival RPG | Custom Enchant | Dungeons
+            </p>
+
+            <a href="https://discord.gg/QurP4MvE" target="_blank" class="inline-block px-8 py-3 bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold transition transform hover:scale-105">
+                <i class="fab fa-discord mr-2"></i> JOIN DISCORD
+            </a>
+        </div>
+    </div>
+
+    <!-- SCREEN 6: MYSTERY -->
+    <div id="mystery-screen" class="screen">
+        <div class="absolute top-5 right-5 cursor-pointer text-gray-500 hover:text-white" onclick="nav('screen-menu')">CLOSE</div>
+        <h1 class="mystery-text animate-pulse">MISTERI</h1>
+        <p class="text-gray-500 tracking-[1em] uppercase mt-4">Coming Soon</p>
+    </div>
+
+    <script>
+        function nav(screenId) {
+            // Hide all active
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            
+            // Show target
+            const target = document.getElementById(screenId);
+            setTimeout(() => {
+                target.classList.add('active');
+            }, 100); // Slight delay for smoother feel
+        }
+
+        function switchTab(tab) {
+            const money = document.getElementById('tab-money');
+            const key = document.getElementById('tab-key');
+            
+            if(tab === 'money') {
+                money.classList.remove('hidden');
+                key.classList.add('hidden');
+            } else {
+                money.classList.add('hidden');
+                key.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
